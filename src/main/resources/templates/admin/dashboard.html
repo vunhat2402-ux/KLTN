@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+
+<head th:replace="~{admin/fragments :: head(~{::title})}">
+    <title>Dashboard - Smart Travel</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+
+<body>
+<div class="d-flex" id="wrapper">
+    <div th:replace="~{admin/fragments :: sidebar}"></div>
+
+    <div id="page-content-wrapper">
+        <div th:replace="~{admin/fragments :: top-nav}"></div>
+
+        <div class="container-fluid px-4 mt-4">
+            <h2 class="mb-4">📊 Tổng quan hệ thống</h2>
+
+            <div class="row">
+                <div class="col-xl-3 col-md-6">
+                    <div class="card bg-primary text-white mb-4 shadow-sm">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div>
+                                    <div class="small text-white-50">Tổng số Tour</div>
+                                    <div class="fs-2 fw-bold" th:text="${totalTours}">15</div>
+                                </div>
+                                <i class="bi bi-airplane-engines fs-1 text-white-50"></i>
+                            </div>
+                        </div>
+                        <div class="card-footer d-flex align-items-center justify-content-between">
+                            <a class="small text-white stretched-link" href="/admin/tours">Xem chi tiết</a>
+                            <div class="small text-white"><i class="bi bi-chevron-right"></i></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-xl-3 col-md-6">
+                    <div class="card bg-warning text-white mb-4 shadow-sm">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div>
+                                    <div class="small text-white-50">Đơn đặt chỗ</div>
+                                    <div class="fs-2 fw-bold" th:text="${totalBookings}">120</div>
+                                </div>
+                                <i class="bi bi-journal-bookmark fs-1 text-white-50"></i>
+                            </div>
+                        </div>
+                        <div class="card-footer d-flex align-items-center justify-content-between">
+                            <a class="small text-white stretched-link" href="/admin/bookings">Xem chi tiết</a>
+                            <div class="small text-white"><i class="bi bi-chevron-right"></i></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-xl-3 col-md-6">
+                    <div class="card bg-success text-white mb-4 shadow-sm">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div>
+                                    <div class="small text-white-50">Doanh thu tạm tính</div>
+                                    <div class="fs-2 fw-bold">150 Tr</div>
+                                </div>
+                                <i class="bi bi-currency-dollar fs-1 text-white-50"></i>
+                            </div>
+                        </div>
+                        <div class="card-footer d-flex align-items-center justify-content-between">
+                            <a class="small text-white stretched-link" href="#">Xem báo cáo</a>
+                            <div class="small text-white"><i class="bi bi-chevron-right"></i></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-xl-3 col-md-6">
+                    <div class="card bg-danger text-white mb-4 shadow-sm">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div>
+                                    <div class="small text-white-50">Nhân sự</div>
+                                    <div class="fs-2 fw-bold">5</div>
+                                </div>
+                                <i class="bi bi-people fs-1 text-white-50"></i>
+                            </div>
+                        </div>
+                        <div class="card-footer d-flex align-items-center justify-content-between">
+                            <a class="small text-white stretched-link" href="/admin/users">Quản lý</a>
+                            <div class="small text-white"><i class="bi bi-chevron-right"></i></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-xl-7">
+                    <div class="card mb-4 shadow-sm">
+                        <div class="card-header bg-white fw-bold">
+                            <i class="bi bi-bar-chart-line me-1 text-primary"></i>
+                            Biểu đồ doanh thu 6 tháng gần nhất
+                        </div>
+                        <div class="card-body">
+                            <canvas id="revenueChart" width="100%" height="50"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-xl-5">
+                    <div class="card mb-4 shadow-sm">
+                        <div class="card-header bg-white fw-bold">
+                            <i class="bi bi-table me-1 text-primary"></i>
+                            Đơn đặt tour mới nhất
+                        </div>
+                        <div class="card-body p-0">
+                            <table class="table table-striped table-hover mb-0">
+                                <thead>
+                                <tr>
+                                    <th>Khách</th>
+                                    <th>Tour</th>
+                                    <th>TT</th>
+                                </tr>
+                                </thead>
+                                <tbody>
+                                <tr th:each="b, iter : ${recentBookings}" th:if="${iter.index < 5}">
+                                    <td>
+                                        <div class="fw-bold" th:text="${b.notes}">Tên Khách</div>
+                                        <small class="text-muted" th:text="${#temporals.format(b.bookingDate, 'dd/MM HH:mm')}"></small>
+                                    </td>
+                                    <td>
+                                        <span th:each="d : ${b.bookingDetails}" th:text="${d.tour.name}"></span>
+                                    </td>
+                                    <td>
+                                        <span th:if="${b.status == 'PENDING'}" class="badge bg-warning text-dark">Mới</span>
+                                        <span th:if="${b.status == 'CONFIRMED'}" class="badge bg-success">Duyệt</span>
+                                        <span th:if="${b.status == 'CANCELLED'}" class="badge bg-danger">Huỷ</span>
+                                    </td>
+                                </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        <div class="card-footer text-center bg-white">
+                            <a href="/admin/bookings" class="text-decoration-none">Xem tất cả đơn hàng <i class="bi bi-arrow-right"></i></a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<div th:replace="~{admin/fragments :: scripts}"></div>
+
+<script>
+    // Code vẽ biểu đồ Chart.js
+    document.addEventListener("DOMContentLoaded", function() {
+        var ctx = document.getElementById("revenueChart");
+        if(ctx) {
+            var myLineChart = new Chart(ctx, {
+                type: 'bar', // Loại biểu đồ: Cột (bar) hoặc Đường (line)
+                data: {
+                    labels: ["Tháng 8", "Tháng 9", "Tháng 10", "Tháng 11", "Tháng 12", "Tháng 1"],
+                    datasets: [{
+                        label: "Doanh thu (Triệu VNĐ)",
+                        backgroundColor: "rgba(2,117,216,1)",
+                        borderColor: "rgba(2,117,216,1)",
+                        data: [15, 25, 20, 35, 50, 65], // Dữ liệu giả lập
+                    }],
+                },
+                options: {
+                    scales: {
+                        y: {
+                            beginAtZero: true
+                        }
+                    }
+                }
+            });
+        }
+    });
+</script>
+</body>
+</html>

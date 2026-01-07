@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+
+<head th:replace="~{admin/fragments :: head(~{::title})}">
+  <title>Quản lý Đặt Tour</title>
+</head>
+
+<body>
+<div class="d-flex" id="wrapper">
+  <div th:replace="~{admin/fragments :: sidebar}"></div>
+
+  <div id="page-content-wrapper">
+    <div th:replace="~{admin/fragments :: top-nav}"></div>
+
+    <div class="container-fluid px-4 mt-4">
+      <h2 class="mb-4">📝 Danh sách Đơn đặt Tour</h2>
+
+      <div class="card shadow-sm mb-4">
+        <div class="card-header bg-white py-3">
+          <h5 class="mb-0 text-primary fw-bold">Đơn hàng mới nhất</h5>
+        </div>
+        <div class="card-body p-0">
+          <table class="table table-hover table-striped mb-0 align-middle">
+            <thead class="table-dark">
+            <tr>
+              <th>Mã đơn</th>
+              <th>Khách hàng</th>
+              <th>Tour đặt</th>
+              <th>Số lượng</th>
+              <th>Tổng tiền</th>
+              <th>Ngày đặt</th>
+              <th>Trạng thái</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="b : ${bookings}">
+              <td><span class="badge bg-secondary" th:text="'#' + ${b.id}">#1</span></td>
+
+              <td>
+                <div class="fw-bold text-dark">
+                  <i class="bi bi-person-circle"></i>
+                  <span th:text="${b.notes}">Nguyễn Văn A - 098...</span>
+                </div>
+              </td>
+
+              <td>
+                <div th:each="d : ${b.bookingDetails}">
+                  <span th:text="${d.tour.name}" class="fw-bold text-primary">Tour Bà Nà</span>
+                </div>
+              </td>
+
+              <td>
+                <div th:each="d : ${b.bookingDetails}">
+                  <small class="d-block">👤 Lớn: <b th:text="${d.adults}">2</b></small>
+                  <small class="d-block">👶 Trẻ em: <b th:text="${d.children}">1</b></small>
+                </div>
+              </td>
+
+              <td class="fw-bold text-danger"
+                  th:text="${#numbers.formatDecimal(b.totalPrice, 0, 'COMMA', 0, 'POINT')} + ' đ'">
+                5.000.000 đ
+              </td>
+
+              <td th:text="${#temporals.format(b.bookingDate, 'dd-MM-yyyy HH:mm')}">
+                01-01-2025
+              </td>
+
+              <td>
+                <span th:if="${b.status == 'CONFIRMED'}" class="badge bg-success">✅ Đã xác nhận</span>
+                <span th:if="${b.status == 'PENDING'}" class="badge bg-warning text-dark">⏳ Chờ xử lý</span>
+                <span th:if="${b.status == 'CANCELLED'}" class="badge bg-danger">❌ Đã hủy</span>
+
+                <div class="mt-2" th:if="${b.status != 'CANCELLED'}">
+
+                  <a th:if="${b.status == 'PENDING'}"
+                     th:href="@{'/admin/bookings/confirm/' + ${b.id}}"
+                     class="btn btn-sm btn-primary me-1">
+                    <i class="bi bi-check-lg"></i> Duyệt
+                  </a>
+
+                  <a th:href="@{'/admin/bookings/cancel/' + ${b.id}}"
+                     class="btn btn-sm btn-outline-danger"
+                     onclick="return confirm('Bạn có chắc chắn muốn HỦY đơn này? Số chỗ sẽ được hoàn lại.');">
+                    <i class="bi bi-x-circle"></i> Hủy
+                  </a>
+                </div>
+              </td>
+            </tr>
+            </tbody>
+          </table>
+
+          <div th:if="${bookings.isEmpty()}" class="text-center p-5 text-muted">
+            <i class="bi bi-inbox fs-1"></i>
+            <p class="mt-2">Chưa có đơn hàng nào.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div th:replace="~{admin/fragments :: scripts}"></div>
+</body>
+</html>

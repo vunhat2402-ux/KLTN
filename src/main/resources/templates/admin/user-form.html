@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head th:replace="~{admin/fragments :: head(~{::title})}">
+    <title>Thêm Nhân viên mới</title>
+</head>
+
+<body>
+<div class="d-flex" id="wrapper">
+    <div th:replace="~{admin/fragments :: sidebar}"></div>
+    <div id="page-content-wrapper">
+        <div th:replace="~{admin/fragments :: top-nav}"></div>
+
+        <div class="container mt-5" style="max-width: 600px;">
+            <div class="card shadow">
+                <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+                    <h4 class="mb-0">Tạo tài khoản mới</h4>
+                    <a href="/admin/users" class="btn btn-sm btn-outline-light">Quay lại</a>
+                </div>
+                <div class="card-body">
+
+                    <form th:action="@{/admin/users/save}" th:object="${user}" method="post">
+
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Email đăng nhập:</label>
+                            <input type="email" th:field="*{email}" class="form-control" required placeholder="nhanvien@smarttravel.com">
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Mật khẩu:</label>
+                            <input type="password" th:field="*{password}" class="form-control" required placeholder="Nhập mật khẩu...">
+                        </div>
+
+                        <div class="mb-4">
+                            <label class="form-label fw-bold">Phân quyền:</label>
+                            <select name="roleId" class="form-select">
+                                <option th:each="role : ${listRoles}"
+                                        th:value="${role.id}"
+                                        th:text="${role.name}">ADMIN</option>
+                            </select>
+                            <small class="text-muted">Lưu ý: STAFF chỉ xem được đơn hàng, ADMIN có toàn quyền.</small>
+                        </div>
+
+                        <div class="d-grid">
+                            <button type="submit" class="btn btn-success btn-lg">
+                                <i class="bi bi-save"></i> Lưu tài khoản
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<div th:replace="~{admin/fragments :: scripts}"></div>
+</body>
+</html>

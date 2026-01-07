@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Spring AI Chat</title>
+</head>
+<body>
+<h1>Chat với Spring AI (OpenAI)</h1>
+
+<form th:action="@{/ai/ask}" method="get">
+    <label for="prompt">Câu hỏi của bạn:</label>
+    <input type="text" id="prompt" name="prompt" style="width: 400px;" required>
+    <button type="submit">Gửi</button>
+</form>
+
+<hr>
+
+<div th:if="${prompt != null}">
+    <h3>Câu hỏi của bạn:</h3>
+    <p th:text="${prompt}"></p>
+
+    <h3>Câu trả lời của AI:</h3>
+    <pre th:text="${response}" style="background-color: #f4f4f4; border: 1px solid #ccc; padding: 10px;"></pre>
+</div>
+
+<br/>
+<a th:href="@{/home}">Về trang chủ</a>
+</body>
+</html>

@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+
+<head th:replace="~{admin/fragments :: head(~{::title})}">
+    <title>Quản lý Tour</title>
+</head>
+
+<body>
+<div class="d-flex" id="wrapper">
+    <div th:replace="~{admin/fragments :: sidebar}"></div>
+
+    <div id="page-content-wrapper">
+        <div th:replace="~{admin/fragments :: top-nav}"></div>
+
+        <div class="container mt-4">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h1>✈️ Quản lý Tour</h1>
+                <a href="/admin/tours/add" class="btn btn-primary">+ Thêm Tour Mới</a>
+            </div>
+
+            <div class="row mb-3">
+                <div class="col-md-6">
+                    <form th:action="@{/admin/tours}" method="get" id="searchForm">
+                        <div class="input-group">
+                            <span class="input-group-text bg-white"><i class="bi bi-search"></i></span>
+                            <input type="text" name="keyword" class="form-control"
+                                   placeholder="Gõ tên tour để tự động tìm..."
+                                   th:value="${keyword}"
+                                   oninput="autoSearch(this)">
+
+                            <a th:if="${keyword != null && keyword != ''}" href="/admin/tours" class="btn btn-outline-danger" title="Xóa lọc">
+                                <i class="bi bi-x-lg"></i>
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <script>
+                let timeout = null;
+                function autoSearch(input) {
+                    // Xóa lệnh chờ cũ nếu người dùng vẫn đang gõ liên tục
+                    clearTimeout(timeout);
+
+                    // Đợi 500ms (0.5 giây) sau khi ngừng gõ thì mới gửi form
+                    timeout = setTimeout(function () {
+                        document.getElementById('searchForm').submit();
+                    }, 500);
+                }
+            </script>
+            <table class="table table-bordered table-hover shadow-sm align-middle">
+            </table>
+        </div>
+
+            <table class="table table-bordered bg-white shadow-sm">
+                <thead class="table-dark">
+                <tr>
+                    <th>ID</th>
+                    <th>Ảnh</th>
+                    <th>Tên Tour</th>
+                    <th>Giá</th>
+                    <th>Thao tác</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="tour : ${tours}">
+                    <td th:text="${tour.id}"></td>
+                    <td>
+                        <img th:if="${tour.image != null}"
+                             th:src="${tour.image.startsWith('http') ? tour.image : '/uploads/' + tour.image}"
+                             class="rounded border"
+                             style="width: 100px; height: 60px; object-fit: cover;">
+                    </td>
+                    <td th:text="${tour.name}"></td>
+                    <td th:text="${tour.price}"></td>
+                    <td>
+                        <a th:href="@{'/admin/tours/edit/' + ${tour.id}}" class="btn btn-sm btn-warning">Sửa</a>
+                        <a th:href="@{'/admin/tours/delete/' + ${tour.id}}" class="btn btn-sm btn-danger">Xóa</a>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<div th:replace="~{admin/fragments :: scripts}"></div>
+</body>
+</html>
